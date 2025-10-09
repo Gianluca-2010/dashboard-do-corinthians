@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Corinthians - Temporada 2024/2025</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #252525;
+            --foreground: #fafafa;
+            --card: #252525;
+            --card-foreground: #fafafa;
+            --primary: #fafafa;
+            --primary-foreground: #252525;
+            --secondary: #3a3a3a;
+            --muted: #3a3a3a;
+            --muted-foreground: #a3a3a3;
+            --border: #3a3a3a;
+            --radius: 10px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--foreground);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: rgba(37, 37, 37, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #fafafa 0%, #e5e5e5 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #252525;
+            box-shadow: 0 4px 12px rgba(250, 250, 250, 0.2);
+        }
+
+        .logo-text h1 {
+            font-weight: 900;
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        .nav-desktop {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            color: var(--foreground);
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background-color: rgba(250, 250, 250, 0.1);
+            color: var(--primary);
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            background-color: rgba(58, 58, 58, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--foreground);
+            width: 250px;
+            font-size: 0.875rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted-foreground);
+        }
+
+        .clear-btn {
+            position: absolute;
+            right: 0.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--muted-foreground);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+        }
+
+        .clear-btn:hover {
+            background-color: rgba(250, 250, 250, 0.1);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 1rem;
+        }
+
+        .hero {
+            margin-bottom: 3rem;
+            animation: fadeIn 0.7s ease-out;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            color: var(--muted-foreground);
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(250, 250, 250, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            margin-top: 0.25rem;
+        }
+
+        /* Grid Layouts */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: var(--muted-foreground);
+            font-size: 1rem;
+        }
+
+        /* Player Card */
+        .player-card {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .player-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(250, 250, 250, 0.6);
+            box-shadow: 0 12px 32px rgba(250, 250, 250, 0.1);
+        }
+
+        .player-number {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(250, 250, 250, 0.2) 0%, rgba(250, 250, 250, 0.05) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            border: 2px solid rgba(250, 250, 250, 0.2);
+            transition: all 0.3s;
+        }
+
+        .player-card:hover .player-number {
+            border-color: rgba(250, 250, 250, 0.6);
+            transform: scale(1.1);
+        }
+
+        .player-name {
+            font-weight: 700;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+            min-height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .player-position {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid;
+        }
+
+        .position-goalkeeper {
+            background-color: rgba(234, 179, 8, 0.1);
+            color: #eab308;
+            border-color: rgba(234, 179, 8, 0.2);
+        }
+
+        .position-defender {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .position-midfielder {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+            border-color: rgba(34, 197, 94, 0.2);
+        }
+
+        .position-forward {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        /* Video Card */
+        .video-card {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .video-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(250, 250, 250, 0.1);
+        }
+
+        .video-thumbnail {
+            position: relative;
+            aspect-ratio: 16/9;
+            background-color: var(--muted);
+            overflow: hidden;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .video-card:hover .video-overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 50%, transparent 100%);
+        }
+
+        .play-button {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background-color: rgba(250, 250, 250, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s;
+        }
+
+        .video-card:hover .play-button {
+            transform: scale(1.1);
+        }
+
+        .video-duration {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .video-info {
+            padding: 1rem;
+            background-color: var(--card);
+        }
+
+        .video-title {
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        /* Recent Results */
+        .result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background-color: rgba(58, 58, 58, 0.5);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            transition: background-color 0.2s;
+        }
+
+        .result-item:hover {
+            background-color: var(--secondary);
+        }
+
+        .result-team {
+            flex: 1;
+        }
+
+        .result-team-name {
+            font-weight: 700;
+            font-size: 0.875rem;
+            display: block;
+        }
+
+        .result-opponent {
+            font-size: 0.75rem;
+            color: var(--muted-foreground);
+        }
+
+        .result-score {
+            padding: 0 1rem;
+            font-size: 1.125rem;
+            font-weight: 900;
+        }
+
+        .result-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .result-win {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+        }
+
+        .result-loss {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem 1rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            align-items: center;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-weight: 900;
+            font-size: 1.5rem;
+        }
+
+        .footer-text {
+            color: var(--muted-foreground);
+            font-size: 0.875rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.7s ease-out;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 200px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-desktop {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .logo-text {
+                display: none;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                padding: 0 2rem;
+            }
+
+            main {
+                padding: 2rem 2rem;
+            }
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none;
+        }
+
+        /* Featured card */
+        .card-featured {
+            background: linear-gradient(135deg, rgba(250, 250, 250, 0.1) 0%, rgba(250, 250, 250, 0.05) 100%);
+            border-color: rgba(250, 250, 250, 0.2);
+        }
+
+        .card-featured:hover {
+            border-color: rgba(250, 250, 250, 0.4);
+            box-shadow: 0 8px 24px rgba(250, 250, 250, 0.1);
+        }
+
+        /* Icon styles */
+        .icon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+        }
+
+        /* No results message */
+        .no-results {
+            text-align: center;
+            padding: 3rem 0;
+            color: var(--muted-foreground);
+            font-size: 1.125rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content container">
+            <div class="logo-section">
+                <div class="logo">
+                    <div class="logo-icon">SC</div>
+                    <div class="logo-text">
+                        <h1>CORINTHIANS</h1>
+                        <p>Dashboard Oficial</p>
+                    </div>
+                </div>
+
+                <nav class="nav-desktop">
+                    <button class="nav-btn" onclick="scrollToSection('inicio')">
+                        <span class="icon"></span>
+                        Início
+                    </button>
+                    <button class="nav-btn" onclick="scrollToSection('estatisticas')">
+                        <span class="icon"></span>
+                        Estatísticas
+                    </button>
+                    <button class="nav-btn" onclick="scrollToSection('elenco')">
+                        <span class="icon"></span>
+                        Elenco
+                    </button>
+                    <button class="nav-btn" onclick="scrollToSection('videos')">
+                        <span class="icon"></span>
+                        Vídeos
+                    </button>
+                </nav>
+            </div>
+
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="search" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="Buscar jogador..."
+                    oninput="filterPlayers(this.value)"
+                >
+                <button class="clear-btn hidden" id="clearBtn" onclick="clearSearch()">✕</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Hero Section -->
+        <div id="inicio" class="hero">
+            <h1>DASHBOARD CORINTHIANS</h1>
+            <p>Estatísticas e desempenho da temporada 2024/2025</p>
+        </div>
+
+        <!-- Statistics Section -->
+        <section id="estatisticas" class="fade-in">
+            <div class="section-header">
+                <h2>ESTATÍSTICAS</h2>
+                <p>Desempenho geral da temporada</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="card card-featured">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="icon">🏆</span>
+                            Último Título
+                        </div>
+                    </div>
+                    <div class="card-value">Campeonato Paulista</div>
+                    <div class="card-subtitle">2024</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="icon">📈</span>
+                            Classificação
+                        </div>
+                    </div>
+                    <div class="card-value">13º</div>
+                    <div class="card-subtitle">29 pontos • 25 jogos</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="icon">⚽</span>
+                            Gols Marcados
+                        </div>
+                    </div>
+                    <div class="card-value">32</div>
+                    <div class="card-subtitle">1.28 por jogo</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="icon">🛡️</span>
+                            Gols Sofridos
+                        </div>
+                    </div>
+                    <div class="card-value">28</div>
+                    <div class="card-subtitle">1.12 por jogo</div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="icon">📊</span>
+                            Gols por Jogo
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="goalsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="icon">📈</span>
+                            Passes Certos (%)
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="passesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Últimos Resultados</div>
+                    </div>
+                    <div>
+                        <div class="result-item">
+                            <div class="result-team">
+                                <span class="result-team-name">Corinthians</span>
+                                <span class="result-opponent">vs CAP</span>
+                            </div>
+                            <div class="result-score">2 x 0</div>
+                            <div class="result-badge result-win">V</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-team">
+                                <span class="result-team-name">Corinthians</span>
+                                <span class="result-opponent">vs Fluminense</span>
+                            </div>
+                            <div class="result-score">1 x 0</div>
+                            <div class="result-badge result-win">V</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-team">
+                                <span class="result-team-name">Corinthians</span>
+                                <span class="result-opponent">vs Sport Recife</span>
+                            </div>
+                            <div class="result-score">0 x 1</div>
+                            <div class="result-badge result-loss">D</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-team">
+                                <span class="result-team-name">Corinthians</span>
+                                <span class="result-opponent">vs Flamengo</span>
+                            </div>
+                            <div class="result-score">1 x 2</div>
+                            <div class="result-badge result-loss">D</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team Roster Section -->
+        <section id="elenco" class="fade-in">
+            <div class="section-header">
+                <h2>ELENCO ATUAL</h2>
+                <p id="rosterSubtitle">Temporada 2024/2025</p>
+            </div>
+
+            <div id="playersGrid" class="players-grid">
+                <!-- Players will be dynamically inserted here -->
+            </div>
+
+            <div id="noResults" class="no-results hidden">
+                Nenhum jogador encontrado
+            </div>
+        </section>
+
+        <!-- Videos Section -->
+        <section id="videos" class="fade-in">
+            <div class="section-header">
+                <h2>DESTAQUES</h2>
+                <p>Melhores momentos da temporada</p>
+            </div>
+
+            <div class="videos-grid">
+                <a href="https://www.youtube.com/watch?v=THXcWLMfO8Q" target="_blank" class="video-card card">
+                    <div class="video-thumbnail">
+                        <img src="https://img.youtube.com/vi/THXcWLMfO8Q/maxresdefault.jpg" alt="Melhores Momentos">
+                        <div class="video-overlay">
+                            <div class="play-button">▶</div>
+                        </div>
+                        <div class="video-duration">5:32</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">Melhores Momentos - Corinthians 2x0 CAP</div>
+                    </div>
+                </a>
+
+                <a href="https://www.youtube.com/watch?v=THXcWLMfO8Q" target="_blank" class="video-card card">
+                    <div class="video-thumbnail">
+                        <img src="https://img.youtube.com/vi/THXcWLMfO8Q/maxresdefault.jpg" alt="Gols da Temporada">
+                        <div class="video-overlay">
+                            <div class="play-button">▶</div>
+                        </div>
+                        <div class="video-duration">8:15</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">Gols da Temporada 2024</div>
+                    </div>
+                </a>
+
+                <a href="https://www.youtube.com/watch?v=THXcWLMfO8Q" target="_blank" class="video-card card">
+                    <div class="video-thumbnail">
+                        <img src="https://img.youtube.com/vi/THXcWLMfO8Q/maxresdefault.jpg" alt="Treino da Semana">
+                        <div class="video-overlay">
+                            <div class="play-button">▶</div>
+                        </div>
+                        <div class="video-duration">3:45</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">Treino da Semana</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content container">
+            <div class="footer-logo">CORINTHIANS</div>
+            <p class="footer-text">Dashboard Oficial - Temporada 2024/2025</p>
+            <p class="footer-text">© 2025 Sport Club Corinthians Paulista</p>
+        </div>
+    </footer>
+
+    <script>
+        // Players data
+        const players = [
+            { number: 1, name: "Hugo Souza", position: "Goleiro", category: "goalkeeper" },
+            { number: 32, name: "Matheus Donelli", position: "Goleiro", category: "goalkeeper" },
+            { number: 2, name: "Matheuzinho", position: "Lateral Direito", category: "defender" },
+            { number: 3, name: "Félix Torres", position: "Zagueiro", category: "defender" },
+            { number: 5, name: "André Ramalho", position: "Zagueiro", category: "defender" },
+            { number: 13, name: "Gustavo Henrique", position: "Zagueiro", category: "defender" },
+            { number: 25, name: "Cacá", position: "Zagueiro", category: "defender" },
+            { number: 21, name: "Matheus Bidu", position: "Lateral Esquerdo", category: "defender" },
+            { number: 7, name: "Maycon", position: "Volante", category: "midfielder" },
+            { number: 35, name: "Charles", position: "Volante", category: "midfielder" },
+            { number: 8, name: "Rodrigo Garro", position: "Meia", category: "midfielder" },
+            { number: 14, name: "Raniele", position: "Meia", category: "midfielder" },
+            { number: 19, name: "André Carrillo", position: "Meia", category: "midfielder" },
+            { number: 27, name: "Breno Bidon", position: "Meia", category: "midfielder" },
+            { number: 9, name: "Yuri Alberto", position: "Atacante", category: "forward" },
+            { number: 10, name: "Memphis Depay", position: "Atacante", category: "forward" },
+        ];
+
+        let currentSearchQuery = '';
+
+        // Render players
+        function renderPlayers(playersToRender) {
+            const grid = document.getElementById('playersGrid');
+            const noResults = document.getElementById('noResults');
+            const subtitle = document.getElementById('rosterSubtitle');
+
+            if (playersToRender.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                noResults.textContent = `Nenhum jogador encontrado para "${currentSearchQuery}"`;
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            noResults.classList.add('hidden');
+
+            if (currentSearchQuery) {
+                subtitle.textContent = `Temporada 2024/2025 • ${playersToRender.length} jogador${playersToRender.length !== 1 ? 'es' : ''} encontrado${playersToRender.length !== 1 ? 's' : ''}`;
+            } else {
+                subtitle.textContent = 'Temporada 2024/2025';
+            }
+
+            grid.innerHTML = playersToRender.map(player => `
+                <div class="card player-card">
+                    <div class="player-number">${player.number}</div>
+                    <div class="player-name">${player.name}</div>
+                    <span class="player-position position-${player.category}">${player.position}</span>
+                </div>
+            `).join('');
+        }
+
+        // Filter players
+        function filterPlayers(query) {
+            currentSearchQuery = query;
+            const clearBtn = document.getElementById('clearBtn');
+            
+            if (query) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            if (!query.trim()) {
+                renderPlayers(players);
+                return;
+            }
+
+            const lowerQuery = query.toLowerCase();
+            const filtered = players.filter(player => 
+                player.name.toLowerCase().includes(lowerQuery) ||
+                player.position.toLowerCase().includes(lowerQuery) ||
+                player.number.toString().includes(lowerQuery)
+            );
+
+            renderPlayers(filtered);
+        }
+
+        // Clear search
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            filterPlayers('');
+        }
+
+        // Scroll to section
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Goals Chart
+            const goalsCtx = document.getElementById('goalsChart').getContext('2d');
+            new Chart(goalsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                    datasets: [{
+                        label: 'Gols',
+                        data: [3, 2, 4, 1, 3, 2],
+                        backgroundColor: '#ffffff',
+                        borderRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(250, 250, 250, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a3a3a3'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#a3a3a3'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Passes Chart
+            const passesCtx = document.getElementById('passesChart').getContext('2d');
+            new Chart(passesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'],
+                    datasets: [{
+                        label: 'Passes Certos (%)',
+                        data: [82, 85, 80, 88, 86, 84],
+                        borderColor: '#ffffff',
+                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#ffffff',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 75,
+                            max: 95,
+                            grid: {
+                                color: 'rgba(250, 250, 250, 0.1)'
+                            },
+                            ticks: {
+                                color: '#a3a3a3',
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                color: '#a3a3a3'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPlayers(players);
+            initCharts();
+        });
+    </script>
+</body>
+</html>
